@@ -1,0 +1,141 @@
+<Window x:Class="SubnetCalculator.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Subnet Calculator" Icon="app.ico" Width="580" MinWidth="540" MaxWidth="820"
+        SizeToContent="Height" WindowStartupLocation="CenterScreen"
+        Background="{StaticResource PageBg}" FontFamily="Segoe UI"
+        UseLayoutRounding="True" SnapsToDevicePixels="True"
+        PreviewKeyDown="Window_PreviewKeyDown" SizeChanged="Window_SizeChanged">
+
+    <Window.Resources>
+        <!-- Một dòng kết quả: nhãn | giá trị (chọn/copy được) | nút copy -->
+        <DataTemplate x:Key="RowTemplate">
+            <Grid Margin="0,2">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="160"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="{Binding Label}" Foreground="{StaticResource Muted}"
+                           FontSize="12.5" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                <TextBox Grid.Column="1" Text="{Binding Value, Mode=OneWay}"
+                         Style="{StaticResource ValueBox}" IsTabStop="False"
+                         AutomationProperties.Name="{Binding Label}"/>
+                <Button Grid.Column="2" Content="&#xE8C8;" ToolTip="Copy"
+                        Style="{StaticResource IconButton}" IsTabStop="False"
+                        AutomationProperties.Name="{Binding Label, StringFormat='Copy {0}'}"
+                        Tag="{Binding Value}" Click="CopyRow_Click"/>
+            </Grid>
+        </DataTemplate>
+    </Window.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="20,16,20,14">
+
+            <!-- Header + chọn chế độ IPv4/IPv6 -->
+            <Grid Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Text="Subnet Calculator" FontSize="22" FontWeight="Bold"
+                               Foreground="{StaticResource Ink}"/>
+                    <TextBlock x:Name="SubtitleText" FontSize="11.5" Foreground="{StaticResource Muted}"
+                               Margin="0,2,0,0"/>
+                </StackPanel>
+                <Border HorizontalAlignment="Right" VerticalAlignment="Top" Background="#E5E7EB"
+                        CornerRadius="8" Padding="3">
+                    <StackPanel Orientation="Horizontal">
+                        <RadioButton x:Name="Ipv4Radio" Content="IPv4" GroupName="Mode"
+                                     Style="{StaticResource SegmentButton}" Checked="Mode_Checked"/>
+                        <RadioButton x:Name="Ipv6Radio" Content="IPv6" GroupName="Mode"
+                                     Style="{StaticResource SegmentButton}" Checked="Mode_Checked"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- Input card -->
+            <Border Style="{StaticResource Card}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="12"/>
+                        <ColumnDefinition x:Name="MaskCol" Width="150"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <TextBlock x:Name="IpLabel" Grid.Row="0" Grid.Column="0" Text="IP ADDRESS" FontSize="10.5" FontWeight="SemiBold"
+                               Foreground="{StaticResource Muted}" Margin="0,0,0,4"/>
+                    <TextBlock x:Name="MaskLabel" Grid.Row="0" Grid.Column="2" Text="SUBNET MASK / CIDR" FontSize="10.5" FontWeight="SemiBold"
+                               Foreground="{StaticResource Muted}" Margin="0,0,0,4"/>
+
+                    <TextBox x:Name="IpBox" Grid.Row="1" Grid.Column="0" Style="{StaticResource InputBox}"
+                             TextChanged="Input_TextChanged" TabIndex="0"
+                             AutomationProperties.LabeledBy="{Binding ElementName=IpLabel}"/>
+                    <TextBox x:Name="MaskBox" Grid.Row="1" Grid.Column="2" Style="{StaticResource InputBox}"
+                             TextChanged="Input_TextChanged" TabIndex="1"
+                             AutomationProperties.LabeledBy="{Binding ElementName=MaskLabel}"/>
+
+                    <!-- Thông báo lỗi -->
+                    <Border x:Name="ErrorBar" Grid.Row="2" Grid.ColumnSpan="3" Visibility="Collapsed"
+                            Background="#FEF2F2" BorderBrush="#FECACA" BorderThickness="1"
+                            CornerRadius="8" Padding="10,7" Margin="0,10,0,0">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="&#xE783;" FontFamily="Segoe MDL2 Assets" FontSize="13"
+                                       Foreground="{StaticResource Danger}" VerticalAlignment="Top" Margin="0,2,8,0"/>
+                            <TextBlock x:Name="ErrorText" Grid.Column="1" AutomationProperties.LiveSetting="Assertive" Foreground="{StaticResource Danger}"
+                                       FontSize="12.5" TextWrapping="Wrap"/>
+                        </Grid>
+                    </Border>
+
+                    <StackPanel Grid.Row="3" Grid.ColumnSpan="3" Orientation="Horizontal"
+                                HorizontalAlignment="Right" Margin="0,12,0,0">
+                        <Button Content="Clear / Reset" Style="{StaticResource SecondaryButton}"
+                                Click="Reset_Click" Margin="0,0,8,0" TabIndex="3"/>
+                        <Button Content="Calculate" Style="{StaticResource PrimaryButton}"
+                                Click="Calculate_Click" TabIndex="2"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Results card -->
+            <Border Style="{StaticResource Card}" Margin="0,12,0,0">
+                <StackPanel>
+                    <TextBlock Text="KẾT QUẢ" FontSize="10.5" FontWeight="SemiBold"
+                               Foreground="{StaticResource Accent}" Margin="0,0,0,4"/>
+                    <ItemsControl x:Name="MainList" ItemTemplate="{StaticResource RowTemplate}"
+                                  Focusable="False"/>
+
+                    <!-- Thông tin phụ: mặc định thu gọn để cửa sổ nhỏ gọn -->
+                    <Expander Header="Thông tin thêm" Margin="0,8,0,0" Foreground="{StaticResource Accent}"
+                              FontSize="12" FontWeight="SemiBold">
+                        <ItemsControl x:Name="ExtraList" ItemTemplate="{StaticResource RowTemplate}"
+                                      Focusable="False" Margin="0,6,0,0"/>
+                    </Expander>
+                </StackPanel>
+            </Border>
+
+            <!-- Footer -->
+            <Grid Margin="0,10,0,0">
+                <TextBlock x:Name="StatusText" Foreground="{StaticResource Muted}" FontSize="11.5"
+                           VerticalAlignment="Center"/>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Content="Chia subnet…" Style="{StaticResource SecondaryButton}"
+                            Padding="14,5" FontSize="12" Margin="0,0,8,0"
+                            Click="OpenSplit_Click" TabIndex="5"
+                            ToolTip="Chia đều hoặc VLSM (IPv4), chia đều (IPv6)"/>
+                    <Button Content="Copy tất cả" Style="{StaticResource SecondaryButton}"
+                            Padding="14,5" FontSize="12"
+                            Click="CopyAll_Click" TabIndex="4"/>
+                </StackPanel>
+            </Grid>
+
+        </StackPanel>
+    </ScrollViewer>
+</Window>

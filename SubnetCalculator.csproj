@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>SubnetCalculator</AssemblyName>
+    <RootNamespace>SubnetCalculator</RootNamespace>
+    <Version>1.0.0</Version>
+    <Product>Subnet Calculator</Product>
+    <AssemblyTitle>Subnet Calculator (IPv4/IPv6)</AssemblyTitle>
+    <Description>Offline IPv4/IPv6 subnet calculator</Description>
+    <ApplicationIcon>app.ico</ApplicationIcon>
+    <!-- KHÔNG bật InvariantGlobalization: WPF tạo CultureInfo theo bàn phím/XAML, chế độ invariant làm ứng dụng lỗi khi khởi động -->
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <!-- Phân tích tĩnh (bao gồm các rule bảo mật CA5xxx) -->
+    <EnableNETAnalyzers>true</EnableNETAnalyzers>
+    <AnalysisLevel>latest</AnalysisLevel>
+    <AnalysisMode>Recommended</AnalysisMode>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Resource Include="app.ico" />
+  </ItemGroup>
+
+  <!-- Dự án kiểm thử nằm trong thư mục tests\ : không đưa vào ứng dụng chính -->
+  <ItemGroup>
+    <Compile Remove="tests\**" />
+    <EmbeddedResource Remove="tests\**" />
+    <None Remove="tests\**" />
+    <Page Remove="tests\**" />
+  </ItemGroup>
+
+</Project>

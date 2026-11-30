@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <RollForward>Major</RollForward>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
+    <PackageReference Include="xunit" Version="2.9.2" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
+  </ItemGroup>
+
+  <!-- Dùng chung mã logic (không phụ thuộc WPF) với ứng dụng chính -->
+  <ItemGroup>
+    <Compile Include="..\..\SubnetLogic.cs" Link="SubnetLogic.cs" />
+    <Compile Include="..\..\Ipv6Logic.cs" Link="Ipv6Logic.cs" />
+    <Compile Include="..\..\InputGuard.cs" Link="InputGuard.cs" />
+    <Compile Include="..\..\ResultRow.cs" Link="ResultRow.cs" />
+    <Compile Include="..\..\SplitLogic.cs" Link="SplitLogic.cs" />
+  </ItemGroup>
+
+</Project>
